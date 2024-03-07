@@ -138,7 +138,7 @@ _`DB에 저장된 특정 team 레코드가 삭제된다면 그것은 회사에�
 // ...
 public class Team {
 // ...
-    @OneToMany(mappedBy = "team", , cascade = CascadeType.REMOVE)
+    @OneToMany(mappedBy = "team", cascade = CascadeType.REMOVE)
     private List<Employee> teamCrews = new ArrayList<>();
 // ...
 }
@@ -158,3 +158,32 @@ Team 엔티티 내부에서 List<Employee> teamCrews에는 REMOVE, Employee 엔�
   
 _`특정 team이 해체한다고 그 구성원들이 다 짤리는 건 아니지... 특정 employee가 해고 또는 퇴사했다고 몸 담았던 team이 사라지는 것은 당연히 아니고...`_  
   
+이에 cascadeType 이나 orphanRemoval 설정은 할 필요가 없다고 판단하고, 아래와 같이 코드를 수정하였다.  
+  
+```java
+
+// ...
+public class Team {
+// ...
+    @OneToMany(mappedBy = "team")
+    private List<Employee> teamCrews = new ArrayList<>();
+// ...
+}
+
+/* ----- */
+
+// ...
+public class Employee {
+// ...
+    @ManyToOne
+    @JoinColumn(name = "team_id")
+    private Team team;
+// ...
+}
+```
+  
+Employee 테이블에서 Team을 참조하는 column이 필요한데, 이를 매핑하기 위해 `@JoinColumn` 어노테이션을 사용하였고, 실제 참조하는 것은 team의 id이므로 `(name = "team_id")`를 설정하였다. 어떤 필드가 외래키로 사용되는지 명확히 알려주고, 외래키의 이름을 직접 지정해서 코드와 DB스키마 사이의 일관성을 유지하기 위해서 외래키의 @JoinColumn 설정을 꼭 기억해야겠다.  
+  
+---  
+  
+## [2. ~]
