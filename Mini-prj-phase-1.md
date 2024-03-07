@@ -186,4 +186,72 @@ Employee 테이블에서 Team을 참조하는 column이 필요한데, 이를 매
   
 ---  
   
-## [2. ~]
+## [2. 도메인 계층에 비즈니스 로직 구성]
+  
+강의는 거의 모든 부분에서 큰 도움이 되었다고 생각한다. 그 중 가장 기억에 남는 것은 _`도메인 계층에 비즈니스 로직을 구성한다`_는 내용이었다. 코드를 통해 말해보겠다.  
+  
+```java
+
+// ...
+public class Employee {
+
+// ...
+
+    public void modifyEmployee(
+            String name, LocalDate workstartDate, LocalDate birthday) {
+        this.name = name;
+        this.workstartDate = workstartDate;
+        this.birthday = birthday;
+    }
+
+    public void modifyEmployeePosition(Role role, Team team, String teamName) {
+        this.role = role;
+        this.team = team;
+        this.teamName = teamName;
+    }
+}
+```
+  
+Employee 엔티티에 작성한 위 2개의 메서드는 특정 employee의 기본정보(이름, 입사일, 생일)과 팀내 포지션 정보(팀에서의 역할, team에 대한 정보, team 이름)을 입력한 대로 수정할 수 있는 메서드이다. 이 2개의 메서드들은  
+  
+```java
+
+// ...
+public class EmployeeService {
+
+    // ...
+
+    @Transactional
+    public void modifyEmployee(Long employeeId, EmployeeModifyReqDto request) {
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(IllegalArgumentException::new);
+
+        employee.modifyEmployee(
+                request.getName(), request.getWorkstartDate(), request.getBirthday());
+    }
+
+    @Transactional
+    public void setEmployeePosition(Long employeeId, EmployeePositionReqDto request) {
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(IllegalArgumentException::new);
+
+        Team team = teamRepository.findByName(request.getTeamName());
+
+        employee.modifyEmployeePosition(request.getRole(), team, request.getTeamName());
+    }
+
+    // ...
+
+}
+```
+  
+EmployeeService에서 위와 같이 적용시켰다. Service 클래스 작성 시, 엔티티에 비즈니스 로직을 작성하는 것은 쉽게 적용시킬 수 있었다.  
+  
+---  
+  
+## [3. 프로젝트 1단계 회고]
+  
+프로젝트 1단계는 Team, Employee 엔티티 및 기본적인 CRUD API를 작성하는 것이었다. 따라서 어려운 난이도는 아니었다. 그래서 주어진 8-9일의 시간 동안 프로젝트를 1단계가 아닌 2-3단계까지 마무리지을 수 있으리라 생각했다. 해당 기간에 해야만 하는 다른 일들이 있긴 했지만, 결국 1단계만 완료한 상태이다.  
+  
+원래 해야 했던 다른 일들은 물론 ... 예상치도 못한 일로 아예 아무 것도 못한 날들이 있었기 때문이다. 초보적인 실수였다고 생각한다. 앞으로 시간 계획을 짤 때는 일들의 우선순위를 더 명확히 해서 급하고 중요한 일들을 주어진 기간의 '초반'부에 더 많은 시간을 투자하도록 조정해야겠다.  
+  
